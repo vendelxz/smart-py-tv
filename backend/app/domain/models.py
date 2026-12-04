@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from enum import StrEnum
 
 
@@ -43,6 +43,12 @@ class TVApp:
 class TVInput:
     id: str
     label: str
+
+
+@dataclass(frozen=True)
+class TVCredentials:
+    client_key: str | None
+    macs: dict[str, str] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
