@@ -1,4 +1,5 @@
 import type { NavKey } from '../types/protocol'
+import { tap } from '../utils/haptics'
 
 interface DPadProps {
     disabled: boolean
@@ -13,35 +14,35 @@ const ARROWS: { key: NavKey; label: string; area: string }[] = [
 ]
 
 export function DPad({ disabled, onPress }: DPadProps) {
+    function press(key: NavKey) {
+        tap()
+        onPress(key)
+    }
+
     return (
-        <div className="dpad-section">
-            <div className="dpad">
-                {ARROWS.map(({ key, label, area }) => (
-                    <button
-                        key={key}
-                        type="button"
-                        className={`dpad-arrow dpad-${area}`}
-                        disabled={disabled}
-                        aria-label={label}
-                        onClick={() => onPress(key)}
-                    >
-                        <svg viewBox="0 0 24 24" aria-hidden="true">
-                            <path d="M6 15l6-6 6 6" />
-                        </svg>
-                    </button>
-                ))}
-                <button type="button" className="dpad-ok" disabled={disabled} onClick={() => onPress('ENTER')}>
-                    OK
+        <div className="dpad">
+            {ARROWS.map(({ key, label, area }) => (
+                <button
+                    key={key}
+                    type="button"
+                    className={`btn btn-tv p-0 dpad-${area}`}
+                    disabled={disabled}
+                    aria-label={label}
+                    onClick={() => press(key)}
+                >
+                    <svg className="icon icon-lg" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M6 15l6-6 6 6" />
+                    </svg>
                 </button>
-            </div>
-            <div className="row">
-                <button type="button" disabled={disabled} onClick={() => onPress('BACK')}>
-                    Voltar
-                </button>
-                <button type="button" disabled={disabled} onClick={() => onPress('HOME')}>
-                    Início
-                </button>
-            </div>
+            ))}
+            <button
+                type="button"
+                className="btn btn-tv btn-tv-accent dpad-ok rounded-circle p-0 fs-5"
+                disabled={disabled}
+                onClick={() => press('ENTER')}
+            >
+                OK
+            </button>
         </div>
     )
 }

@@ -1,33 +1,4 @@
-:root {
-    --bg: #0f172a;
-    --surface: #1e293b;
-    --surface-pressed: #334155;
-    --text: #f1f5f9;
-    --muted: #94a3b8;
-    --accent: #38bdf8;
-    --danger: #ef4444;
-    --warning-bg: #422006;
-    --warning-text: #fde68a;
-    --error-bg: #450a0a;
-    --error-text: #fecaca;
-
-    color-scheme: dark;
-    font-family:
-        system-ui,
-        -apple-system,
-        'Segoe UI',
-        Roboto,
-        sans-serif;
-    background: var(--bg);
-    color: var(--text);
-}
-
-* {
-    box-sizing: border-box;
-}
-
 body {
-    margin: 0;
     min-height: 100dvh;
     /* Tira o atraso de toque duplo e a seleção de texto ao segurar os botões */
     touch-action: manipulation;
@@ -36,93 +7,104 @@ body {
     -webkit-tap-highlight-color: transparent;
 }
 
-button {
-    font: inherit;
-    color: var(--text);
-    background: var(--surface);
-    border: none;
-    border-radius: 14px;
-    min-height: 56px;
-    padding: 0 20px;
-    cursor: pointer;
+.app-shell {
+    max-width: 26rem;
+    min-height: 100dvh;
+    margin-inline: auto;
+    padding-top: calc(env(safe-area-inset-top, 0px) + 1rem);
+    padding-right: calc(env(safe-area-inset-right, 0px) + 1rem);
+    padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 1rem);
+    padding-left: calc(env(safe-area-inset-left, 0px) + 1rem);
 }
 
-button:active:not(:disabled) {
-    background: var(--surface-pressed);
+/* Botões próprios: as variantes do Bootstrap têm cor fixa e não leem as variáveis do tema */
+.btn-tv {
+    --tv-bg: var(--bs-secondary-bg);
+    --tv-fg: var(--bs-body-color);
+    --tv-active: var(--tv-surface-3);
+    --bs-btn-color: var(--tv-fg);
+    --bs-btn-bg: var(--tv-bg);
+    --bs-btn-border-color: transparent;
+    /* Hover igual ao repouso: no toque o hover fica preso depois de soltar */
+    --bs-btn-hover-color: var(--tv-fg);
+    --bs-btn-hover-bg: var(--tv-bg);
+    --bs-btn-hover-border-color: transparent;
+    --bs-btn-active-color: var(--tv-fg);
+    --bs-btn-active-bg: var(--tv-active);
+    --bs-btn-active-border-color: transparent;
+    --bs-btn-disabled-color: var(--tv-fg);
+    --bs-btn-disabled-bg: var(--tv-bg);
+    --bs-btn-disabled-border-color: transparent;
+    --bs-btn-disabled-opacity: 0.4;
+    --bs-btn-border-radius: var(--bs-border-radius-lg);
+    --bs-btn-font-weight: 600;
+    --bs-btn-focus-box-shadow: 0 0 0 3px var(--bs-focus-ring-color);
+    min-height: 3rem;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 6%);
+    transition:
+        transform 80ms ease-out,
+        background-color 120ms ease-out;
 }
 
-button:disabled {
-    opacity: 0.35;
-    cursor: default;
+.btn-tv:active:not(:disabled) {
+    transform: scale(0.96);
 }
 
-button:focus-visible {
-    outline: 3px solid var(--accent);
-    outline-offset: 2px;
+.btn-tv-accent {
+    --tv-bg: var(--bs-primary);
+    --tv-fg: #000000;
+    --tv-active: #5b92e8;
 }
 
-.remote {
-    display: flex;
-    flex-direction: column;
-    gap: 24px;
-    max-width: 420px;
-    margin: 0 auto;
-    padding: max(20px, env(safe-area-inset-top)) 20px max(20px, env(safe-area-inset-bottom));
+.btn-tv-danger {
+    --tv-bg: #2c1014;
+    --tv-fg: var(--bs-danger);
+    --tv-active: #44181f;
 }
 
-.header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
+.btn-tv-success {
+    --tv-bg: #0f2418;
+    --tv-fg: var(--bs-success);
+    --tv-active: #17361f;
 }
 
-.header h1 {
-    margin: 0;
-    font-size: 1.25rem;
-    font-weight: 600;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+.btn-icon {
+    width: 3.5rem;
+    height: 3.5rem;
+    padding: 0;
 }
 
-.power {
-    background: var(--danger);
-    font-weight: 600;
+.icon {
+    width: 1.5rem;
+    height: 1.5rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.25;
+    stroke-linecap: round;
+    stroke-linejoin: round;
     flex-shrink: 0;
 }
 
-.power:active {
-    background: #b91c1c;
+.icon-lg {
+    width: 2.25rem;
+    height: 2.25rem;
 }
 
-.banner {
-    margin: 0;
-    padding: 12px 16px;
-    border-radius: 12px;
-    background: var(--warning-bg);
-    color: var(--warning-text);
-    line-height: 1.4;
+.min-w-0 {
+    min-width: 0;
 }
 
-.banner-error {
-    background: var(--error-bg);
-    color: var(--error-text);
+.tabular {
+    font-variant-numeric: tabular-nums;
 }
 
-.row {
-    display: grid;
-    grid-auto-flow: column;
-    grid-auto-columns: 1fr;
-    gap: 12px;
-    align-items: center;
-}
-
-.dpad-section,
-.media {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
+.form-control,
+.form-select {
+    min-height: 3rem;
+    background-color: var(--bs-tertiary-bg);
+    border-color: var(--tv-border-strong);
+    user-select: text;
+    -webkit-user-select: text;
 }
 
 .dpad {
@@ -132,25 +114,28 @@ button:focus-visible {
         'left ok right'
         '. down .';
     grid-template-columns: repeat(3, 1fr);
-    gap: 8px;
-    width: min(100%, 300px);
+    gap: 0.5rem;
+    /* Sobra da linha depois dos dois botões de volume (2 x 3.5rem + 2 x 0.5rem de gap); a altura limita em telas baixas */
+    flex: none;
+    width: min(18.75rem, 38dvh, calc(100% - 8rem));
     aspect-ratio: 1;
-    margin: 0 auto;
+    padding: 0.5rem;
+    border-radius: var(--bs-border-radius-xxl);
+    background: var(--bs-tertiary-bg);
+    box-shadow: inset 0 0 0 1px var(--bs-border-color);
 }
 
-.dpad button {
+.dpad > .btn {
     min-height: 0;
-    padding: 0;
 }
 
-.dpad-arrow svg {
-    width: 36px;
-    height: 36px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 2.5;
-    stroke-linecap: round;
-    stroke-linejoin: round;
+.volume-side {
+    width: 3.5rem;
+    flex-shrink: 0;
+}
+
+.volume-readout {
+    width: 4.5rem;
 }
 
 .dpad-up {
@@ -183,108 +168,31 @@ button:focus-visible {
 
 .dpad-ok {
     grid-area: ok;
-    border-radius: 50%;
-    font-weight: 700;
-    font-size: 1.1rem;
-    background: var(--surface-pressed);
 }
 
-.volume {
-    text-align: center;
-    font-size: 1.5rem;
-    font-variant-numeric: tabular-nums;
-    color: var(--muted);
+.dpad-ok:active:not(:disabled) {
+    box-shadow: 0 0 0 6px rgb(110 168 254 / 25%);
 }
 
-.secondary {
-    background: transparent;
-    border: 1px solid var(--surface-pressed);
-    min-height: 44px;
+@keyframes fade-in {
+    from {
+        opacity: 0;
+        transform: translateY(-4px);
+    }
 }
 
-.tv-picker {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    min-width: 0;
+.alert {
+    animation: fade-in 150ms ease-out;
 }
 
-select,
-input {
-    font: inherit;
-    color: var(--text);
-    background: var(--surface);
-    border: 1px solid var(--surface-pressed);
-    border-radius: 12px;
-    min-height: 44px;
-    padding: 0 12px;
-    min-width: 0;
-    user-select: text;
-    -webkit-user-select: text;
-}
+@media (prefers-reduced-motion: reduce) {
+    .btn-tv,
+    .alert {
+        transition: none;
+        animation: none;
+    }
 
-.tv-picker select {
-    font-weight: 600;
-    max-width: 100%;
-}
-
-.setup section {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-}
-
-.setup h2 {
-    margin: 0;
-    font-size: 1rem;
-    font-weight: 600;
-    color: var(--muted);
-}
-
-.tv-list {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-}
-
-.tv-list li {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    padding: 14px;
-    border-radius: 14px;
-    background: var(--surface);
-}
-
-.tv-list li > div:first-child {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-}
-
-.tv-list button {
-    min-height: 44px;
-    background: var(--surface-pressed);
-}
-
-.hint {
-    margin: 0;
-    color: var(--muted);
-    font-size: 0.9rem;
-}
-
-.manual-form {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-}
-
-.manual-form label {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    color: var(--muted);
+    .btn-tv:active:not(:disabled) {
+        transform: none;
+    }
 }

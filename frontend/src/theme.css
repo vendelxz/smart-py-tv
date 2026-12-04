@@ -1,0 +1,47 @@
+/* Tokens do tema escuro; contraste de texto conferido em AA contra todas as superfícies */
+:root[data-bs-theme='dark'] {
+    --bs-body-bg: #000000;
+    --bs-body-bg-rgb: 0, 0, 0;
+    --bs-body-color: #f4f4f8;
+    --bs-body-color-rgb: 244, 244, 248;
+    --bs-emphasis-color: #ffffff;
+    --bs-secondary-color: #a3a3b2;
+    --bs-tertiary-bg: #101015;
+    --bs-tertiary-bg-rgb: 16, 16, 21;
+    --bs-secondary-bg: #1a1a21;
+    --bs-border-color: #2a2a34;
+
+    --bs-primary: #6ea8fe;
+    --bs-primary-rgb: 110, 168, 254;
+    --bs-success: #4ade80;
+    --bs-success-rgb: 74, 222, 128;
+    --bs-warning: #fbbf24;
+    --bs-warning-rgb: 251, 191, 36;
+    --bs-danger: #ff6b6b;
+    --bs-danger-rgb: 255, 107, 107;
+
+    --bs-primary-bg-subtle: #101a2e;
+    --bs-primary-text-emphasis: #a9c8ff;
+    --bs-primary-border-subtle: #243a63;
+    --bs-info-bg-subtle: #101a2e;
+    --bs-info-text-emphasis: #a9c8ff;
+    --bs-info-border-subtle: #243a63;
+    --bs-warning-bg-subtle: #2a1f08;
+    --bs-warning-text-emphasis: #ffd479;
+    --bs-warning-border-subtle: #5a4310;
+    --bs-danger-bg-subtle: #2c1014;
+    --bs-danger-text-emphasis: #ffb4b4;
+    --bs-danger-border-subtle: #5c2229;
+    --bs-success-bg-subtle: #0f2418;
+    --bs-success-text-emphasis: #7ee8a6;
+    --bs-success-border-subtle: #1f5133;
+
+    --bs-border-radius: 0.75rem;
+    --bs-border-radius-lg: 1rem;
+    --bs-border-radius-xl: 1.5rem;
+    --bs-border-radius-xxl: 2rem;
+    --bs-focus-ring-color: rgb(138 184 255 / 60%);
+
+    --tv-surface-3: #25252e;
+    --tv-border-strong: #62627a;
+}
