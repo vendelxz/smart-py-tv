@@ -1,4 +1,6 @@
 import { useHoldRepeat } from '../hooks/useHoldRepeat'
+import type { HoldRepeatHandlers } from '../hooks/useHoldRepeat'
+import { tap } from '../utils/haptics'
 
 interface MediaControlsProps {
     disabled: boolean
@@ -13,6 +15,17 @@ export function MediaControls({ disabled, volume, muted, onVolumeUp, onVolumeDow
     const volumeDown = useHoldRepeat(onVolumeDown)
     const volumeUp = useHoldRepeat(onVolumeUp)
 
+    // Vibra só no toque inicial, não a cada repetição
+    function withTap(handlers: HoldRepeatHandlers): HoldRepeatHandlers {
+        return {
+            ...handlers,
+            onPointerDown: () => {
+                tap()
+                handlers.onPointerDown()
+            },
+        }
+    }
+
     return (
         <div className="d-flex flex-column gap-2 rounded-4 p-2 bg-body-tertiary">
             <div className="d-flex align-items-center gap-2">
@@ -21,7 +34,7 @@ export function MediaControls({ disabled, volume, muted, onVolumeUp, onVolumeDow
                     className="btn btn-tv btn-icon"
                     disabled={disabled}
                     aria-label="Diminuir volume"
-                    {...volumeDown}
+                    {...withTap(volumeDown)}
                 >
                     <svg className="icon" viewBox="0 0 24 24" aria-hidden="true">
                         <path d="M5 12h14" />
@@ -36,7 +49,7 @@ export function MediaControls({ disabled, volume, muted, onVolumeUp, onVolumeDow
                     className="btn btn-tv btn-icon"
                     disabled={disabled}
                     aria-label="Aumentar volume"
-                    {...volumeUp}
+                    {...withTap(volumeUp)}
                 >
                     <svg className="icon" viewBox="0 0 24 24" aria-hidden="true">
                         <path d="M12 5v14M5 12h14" />
