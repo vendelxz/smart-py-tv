@@ -1,11 +1,12 @@
 import asyncio
 import functools
 import logging
+import uuid
 from collections.abc import Callable
 from dataclasses import replace
 
 from app.domain.controller import StateCallback, TVControllerInterface
-from app.domain.errors import TVError, TVPairingRequiredError
+from app.domain.errors import TVAlreadyRegisteredError, TVError, TVNotFoundError, TVPairingRequiredError
 from app.domain.models import ConnectionStatus, TVState
 from app.services.storage import ConfigStorage, StoredTV
 
@@ -24,6 +25,7 @@ class TVManager:
         self._controllers: dict[str, TVControllerInterface] = {}
         self._connection: dict[str, ConnectionStatus] = {}
         self._subscribers: dict[str, list[StateCallback]] = {}
+        self._unsubscribe: dict[str, Callable[[], None]] = {}
         self._supervisors: dict[str, asyncio.Task[None]] = {}
         self._save_lock = asyncio.Lock()
 
@@ -31,29 +33,89 @@ class TVManager:
         for tv in await asyncio.to_thread(self._storage.load):
             self._tvs[tv.id] = tv
             self._subscribers[tv.id] = []
-            self._connection[tv.id] = ConnectionStatus.OFFLINE
-            controller = self._factory(tv)
-            self._controllers[tv.id] = controller
-            controller.subscribe(functools.partial(self._notify, tv.id))
-            self._supervisors[tv.id] = asyncio.create_task(self._supervise(tv.id))
+            self._attach(tv)
+            self._start_supervisor(tv.id)
 
     async def stop(self) -> None:
-        for task in self._supervisors.values():
-            task.cancel()
-        await asyncio.gather(*self._supervisors.values(), return_exceptions=True)
-        for controller in self._controllers.values():
-            await controller.disconnect()
+        for tv_id in list(self._controllers):
+            await self._detach(tv_id)
+
+    def list_tvs(self) -> list[StoredTV]:
+        return list(self._tvs.values())
 
     def get_controller(self, tv_id: str) -> TVControllerInterface:
+        self._get_tv(tv_id)
         return self._controllers[tv_id]
 
     def get_state(self, tv_id: str) -> TVState:
-        return replace(self._controllers[tv_id].get_state(), connection=self._connection[tv_id])
+        return replace(self.get_controller(tv_id).get_state(), connection=self._connection[tv_id])
 
     def subscribe(self, tv_id: str, callback: StateCallback) -> Callable[[], None]:
+        self._get_tv(tv_id)
         subscribers = self._subscribers[tv_id]
         subscribers.append(callback)
         return lambda: subscribers.remove(callback)
+
+    async def add_tv(self, name: str, host: str) -> StoredTV:
+        if any(tv.host == host for tv in self._tvs.values()):
+            raise TVAlreadyRegisteredError()
+        tv = StoredTV(id=uuid.uuid4().hex[:8], name=name, host=host)
+        self._tvs[tv.id] = tv
+        self._subscribers[tv.id] = []
+        await self._save()
+        self._attach(tv)
+        self._start_supervisor(tv.id)
+        return tv
+
+    async def remove_tv(self, tv_id: str) -> None:
+        self._get_tv(tv_id)
+        await self._detach(tv_id)
+        del self._tvs[tv_id]
+        del self._subscribers[tv_id]
+        del self._connection[tv_id]
+        await self._save()
+
+    async def pair(self, tv_id: str) -> StoredTV:
+        tv = self._get_tv(tv_id)
+        await self._detach(tv_id)
+        # Sem key a TV mostra o pedido de pareamento; a key antiga só some se o novo pareamento der certo
+        controller = self._attach(replace(tv, client_key=None))
+        await self._set_connection(tv_id, ConnectionStatus.CONNECTING)
+        try:
+            await controller.connect()
+        except TVError:
+            await self._detach(tv_id)
+            self._attach(tv)
+            self._start_supervisor(tv_id)
+            raise
+        await self._save_credentials(tv_id)
+        self._start_supervisor(tv_id)
+        return self._tvs[tv_id]
+
+    def _get_tv(self, tv_id: str) -> StoredTV:
+        tv = self._tvs.get(tv_id)
+        if tv is None:
+            raise TVNotFoundError()
+        return tv
+
+    def _attach(self, tv: StoredTV) -> TVControllerInterface:
+        controller = self._factory(tv)
+        self._controllers[tv.id] = controller
+        self._connection[tv.id] = ConnectionStatus.OFFLINE
+        self._unsubscribe[tv.id] = controller.subscribe(functools.partial(self._notify, tv.id))
+        return controller
+
+    async def _detach(self, tv_id: str) -> None:
+        task = self._supervisors.pop(tv_id, None)
+        if task is not None:
+            task.cancel()
+            await asyncio.gather(task, return_exceptions=True)
+        self._unsubscribe.pop(tv_id)()
+        await self._controllers[tv_id].disconnect()
+        del self._controllers[tv_id]
+
+    def _start_supervisor(self, tv_id: str) -> None:
+        self._supervisors[tv_id] = asyncio.create_task(self._supervise(tv_id))
 
     async def _supervise(self, tv_id: str) -> None:
         controller = self._controllers[tv_id]
@@ -106,5 +168,8 @@ class TVManager:
         if (credentials.client_key, credentials.macs) == (tv.client_key, tv.macs):
             return
         self._tvs[tv_id] = replace(tv, client_key=credentials.client_key, macs=credentials.macs)
+        await self._save()
+
+    async def _save(self) -> None:
         async with self._save_lock:
             await asyncio.to_thread(self._storage.save, list(self._tvs.values()))
