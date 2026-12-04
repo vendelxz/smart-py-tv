@@ -231,3 +231,7 @@ __marimo__/
 # Backend
 backend/data/
 backend/.venv/
+
+# Frontend
+frontend/node_modules/
+backend/app/static/

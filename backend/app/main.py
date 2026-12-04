@@ -1,8 +1,10 @@
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
 
 from app.adapters.lg_webos import LGWebOSAdapter
 from app.api import tvs, ws
@@ -19,6 +21,8 @@ from app.services.storage import ConfigStorage, StoredTV
 from app.services.tv_manager import ControllerFactory, TVManager
 from app.settings import load_settings
 
+STATIC_DIR = Path(__file__).resolve().parent / "static"
+
 HTTP_STATUS_BY_ERROR: dict[type[TVError], int] = {
     TVNotFoundError: 404,
     TVAlreadyRegisteredError: 409,
@@ -34,7 +38,9 @@ async def handle_tv_error(request: Request, exc: Exception) -> JSONResponse:
     return JSONResponse(status_code=status, content={"code": exc.code, "message": str(exc)})
 
 
-def create_app(storage: ConfigStorage, controller_factory: ControllerFactory) -> FastAPI:
+def create_app(
+    storage: ConfigStorage, controller_factory: ControllerFactory, static_dir: Path | None = None
+) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         manager = TVManager(storage, controller_factory)
@@ -49,6 +55,9 @@ def create_app(storage: ConfigStorage, controller_factory: ControllerFactory) ->
     app.include_router(tvs.router)
     app.include_router(ws.router)
     app.add_exception_handler(TVError, handle_tv_error)
+    # Montado por último: /api e /ws têm prioridade; sem build do front o backend sobe só com a API
+    if static_dir is not None and (static_dir / "index.html").exists():
+        app.mount("/", StaticFiles(directory=static_dir, html=True), name="static")
     return app
 
 
@@ -57,4 +66,4 @@ def lg_controller(tv: StoredTV) -> TVControllerInterface:
 
 
 def create_default_app() -> FastAPI:
-    return create_app(ConfigStorage(load_settings().config_path), lg_controller)
+    return create_app(ConfigStorage(load_settings().config_path), lg_controller, STATIC_DIR)
