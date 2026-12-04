@@ -1,32 +1,50 @@
+import asyncio
 from collections.abc import Callable
 from dataclasses import replace
 from typing import Any
 
 from app.domain.controller import StateCallback
 from app.domain.errors import TVOfflineError, TVPairingRequiredError
-from app.domain.models import ConnectionStatus, MediaAction, NavKey, PowerStatus, TVApp, TVInput, TVState
+from app.domain.models import (
+    ConnectionStatus,
+    MediaAction,
+    NavKey,
+    PowerStatus,
+    TVApp,
+    TVCredentials,
+    TVInput,
+    TVState,
+)
 
 
 class FakeTVController:
     def __init__(self, apps: tuple[TVApp, ...] = (), inputs: tuple[TVInput, ...] = ()) -> None:
         self.online = True
         self.paired = True
+        self.credentials = TVCredentials(client_key="fake-key", macs={"wifi": "aa:bb:cc:dd:ee:ff"})
         self.sent: list[NavKey | MediaAction] = []
         self._state = TVState(volume=10, muted=False, apps=apps, inputs=inputs)
         self._callbacks: list[StateCallback] = []
+        self._closed = asyncio.Event()
 
     async def connect(self) -> None:
         if not self.online:
             raise TVOfflineError()
         if not self.paired:
             raise TVPairingRequiredError()
+        self._closed.clear()
         await self._update(connection=ConnectionStatus.CONNECTED, power=PowerStatus.ON)
 
     async def disconnect(self) -> None:
+        self._closed.set()
         await self._update(connection=ConnectionStatus.OFFLINE)
+
+    async def wait_closed(self) -> None:
+        await self._closed.wait()
 
     async def simulate_drop(self) -> None:
         self.online = False
+        self._closed.set()
         await self._update(connection=ConnectionStatus.OFFLINE, power=PowerStatus.OFF)
 
     async def power_on(self) -> None:
@@ -72,6 +90,9 @@ class FakeTVController:
 
     def get_state(self) -> TVState:
         return self._state
+
+    def get_credentials(self) -> TVCredentials:
+        return self.credentials
 
     def subscribe(self, callback: StateCallback) -> Callable[[], None]:
         self._callbacks.append(callback)
