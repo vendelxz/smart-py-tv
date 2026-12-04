@@ -115,7 +115,9 @@ body {
         '. down .';
     grid-template-columns: repeat(3, 1fr);
     gap: 0.5rem;
-    width: min(100%, 18.75rem, 38dvh);
+    /* Sobra da linha depois dos dois botões de volume (2 x 3.5rem + 2 x 0.5rem de gap); a altura limita em telas baixas */
+    flex: none;
+    width: min(18.75rem, 38dvh, calc(100% - 8rem));
     aspect-ratio: 1;
     padding: 0.5rem;
     border-radius: var(--bs-border-radius-xxl);
@@ -125,6 +127,15 @@ body {
 
 .dpad > .btn {
     min-height: 0;
+}
+
+.volume-side {
+    width: 3.5rem;
+    flex-shrink: 0;
+}
+
+.volume-readout {
+    width: 4.5rem;
 }
 
 .dpad-up {
