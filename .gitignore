@@ -227,3 +227,7 @@ __marimo__/
 
 # Environments
 .env
+
+# Backend
+backend/data/
+backend/.venv/
