@@ -1,0 +1,197 @@
+:root {
+    --bg: #0f172a;
+    --surface: #1e293b;
+    --surface-pressed: #334155;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --danger: #ef4444;
+    --warning-bg: #422006;
+    --warning-text: #fde68a;
+    --error-bg: #450a0a;
+    --error-text: #fecaca;
+
+    color-scheme: dark;
+    font-family:
+        system-ui,
+        -apple-system,
+        'Segoe UI',
+        Roboto,
+        sans-serif;
+    background: var(--bg);
+    color: var(--text);
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100dvh;
+    /* Tira o atraso de toque duplo e a seleção de texto ao segurar os botões */
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+button {
+    font: inherit;
+    color: var(--text);
+    background: var(--surface);
+    border: none;
+    border-radius: 14px;
+    min-height: 56px;
+    padding: 0 20px;
+    cursor: pointer;
+}
+
+button:active:not(:disabled) {
+    background: var(--surface-pressed);
+}
+
+button:disabled {
+    opacity: 0.35;
+    cursor: default;
+}
+
+button:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+}
+
+.remote {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    max-width: 420px;
+    margin: 0 auto;
+    padding: max(20px, env(safe-area-inset-top)) 20px max(20px, env(safe-area-inset-bottom));
+}
+
+.header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.header h1 {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.power {
+    background: var(--danger);
+    font-weight: 600;
+    flex-shrink: 0;
+}
+
+.power:active {
+    background: #b91c1c;
+}
+
+.banner {
+    margin: 0;
+    padding: 12px 16px;
+    border-radius: 12px;
+    background: var(--warning-bg);
+    color: var(--warning-text);
+    line-height: 1.4;
+}
+
+.banner-error {
+    background: var(--error-bg);
+    color: var(--error-text);
+}
+
+.row {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    gap: 12px;
+    align-items: center;
+}
+
+.dpad-section,
+.media {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.dpad {
+    display: grid;
+    grid-template-areas:
+        '. up .'
+        'left ok right'
+        '. down .';
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    width: min(100%, 300px);
+    aspect-ratio: 1;
+    margin: 0 auto;
+}
+
+.dpad button {
+    min-height: 0;
+    padding: 0;
+}
+
+.dpad-arrow svg {
+    width: 36px;
+    height: 36px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.dpad-up {
+    grid-area: up;
+}
+
+.dpad-down {
+    grid-area: down;
+}
+
+.dpad-down svg {
+    transform: rotate(180deg);
+}
+
+.dpad-left {
+    grid-area: left;
+}
+
+.dpad-left svg {
+    transform: rotate(-90deg);
+}
+
+.dpad-right {
+    grid-area: right;
+}
+
+.dpad-right svg {
+    transform: rotate(90deg);
+}
+
+.dpad-ok {
+    grid-area: ok;
+    border-radius: 50%;
+    font-weight: 700;
+    font-size: 1.1rem;
+    background: var(--surface-pressed);
+}
+
+.volume {
+    text-align: center;
+    font-size: 1.5rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--muted);
+}
