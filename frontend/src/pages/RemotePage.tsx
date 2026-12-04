@@ -2,18 +2,31 @@ import { ConnectionBanner } from '../components/ConnectionBanner'
 import { DPad } from '../components/DPad'
 import { MediaControls } from '../components/MediaControls'
 import { PowerButton } from '../components/PowerButton'
-import { useTVRemote } from '../hooks/useTVRemote'
+import { TVPicker } from '../components/TVPicker'
+import type { TVRemote } from '../hooks/useTVRemote'
 
-export function RemotePage() {
-    const remote = useTVRemote()
+interface RemotePageProps {
+    remote: TVRemote
+    onManage: () => void
+}
+
+export function RemotePage({ remote, onManage }: RemotePageProps) {
     const { state } = remote
     const connected = remote.server === 'online' && state?.connection === 'connected'
-    const tvName = remote.tvs?.find((tv) => tv.id === state?.tv_id)?.name ?? 'Controle da TV'
 
     return (
         <main className="remote">
             <header className="header">
-                <h1>{tvName}</h1>
+                {remote.tvs !== null && remote.tvs.length > 0 ? (
+                    <TVPicker
+                        tvs={remote.tvs}
+                        activeTVId={remote.activeTVId}
+                        onSelect={remote.selectTV}
+                        onManage={onManage}
+                    />
+                ) : (
+                    <h1>Controle da TV</h1>
+                )}
                 <PowerButton isOn={connected && state?.power === 'on'} onToggle={remote.togglePower} />
             </header>
             <ConnectionBanner
