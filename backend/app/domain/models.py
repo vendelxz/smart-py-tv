@@ -46,6 +46,13 @@ class TVInput:
 
 
 @dataclass(frozen=True)
+class DiscoveredTV:
+    host: str
+    name: str
+    model: str | None = None
+
+
+@dataclass(frozen=True)
 class TVCredentials:
     client_key: str | None
     macs: dict[str, str] = field(default_factory=dict)

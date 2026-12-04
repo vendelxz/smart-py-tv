@@ -1,5 +1,9 @@
+from pathlib import Path
+
 from fastapi.testclient import TestClient
 
+from app.domain.models import DiscoveredTV
+from app.main import create_app
 from app.services.storage import ConfigStorage
 from tests.api.conftest import FakeFactory, connection_of, wait_until
 
@@ -65,3 +69,14 @@ def test_remove_tv(client: TestClient, storage: ConfigStorage) -> None:
     assert client.get("/api/tvs").json() == []
     assert storage.load() == []
     assert client.delete("/api/tvs/sala").json()["code"] == "tv_not_found"
+
+
+def test_discover_lists_found_tvs(tmp_path: Path, factory: FakeFactory) -> None:
+    async def discoverer() -> list[DiscoveredTV]:
+        return [DiscoveredTV(host="192.168.0.110", name="[LG] webOS TV", model="28MT49S-PSS")]
+
+    app = create_app(ConfigStorage(tmp_path / "config.json"), factory, discoverer=discoverer)
+    with TestClient(app) as client:
+        response = client.get("/api/tvs/discover")
+
+    assert response.json() == [{"host": "192.168.0.110", "name": "[LG] webOS TV", "model": "28MT49S-PSS"}]

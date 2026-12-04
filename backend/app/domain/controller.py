@@ -1,9 +1,10 @@
 from collections.abc import Awaitable, Callable
 from typing import Protocol
 
-from app.domain.models import MediaAction, NavKey, TVCredentials, TVState
+from app.domain.models import DiscoveredTV, MediaAction, NavKey, TVCredentials, TVState
 
 StateCallback = Callable[[TVState], Awaitable[None]]
+Discoverer = Callable[[], Awaitable[list[DiscoveredTV]]]
 
 
 class TVControllerInterface(Protocol):
