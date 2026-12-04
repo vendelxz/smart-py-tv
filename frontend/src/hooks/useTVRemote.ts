@@ -7,10 +7,12 @@ import type { Command, NavKey, StateMessage, TVSummary } from '../types/protocol
 export type ServerStatus = 'connecting' | 'online' | 'offline'
 
 export const ERROR_VISIBLE_MS = 4000
+export const SELECTED_TV_KEY = 'smart-py-tv:selected-tv'
 
 export interface TVRemote {
     server: ServerStatus
     tvs: TVSummary[] | null
+    activeTVId: string | null
     state: StateMessage | null
     error: string | null
     nav: (key: NavKey) => void
@@ -18,6 +20,8 @@ export interface TVRemote {
     volumeDown: () => void
     toggleMute: () => void
     togglePower: () => void
+    selectTV: (tvId: string) => void
+    refreshTVs: () => Promise<void>
 }
 
 function errorMessage(error: unknown): string {
@@ -32,6 +36,7 @@ function stepVolume(state: StateMessage | null, delta: number): StateMessage | n
 export function useTVRemote(): TVRemote {
     const [server, setServer] = useState<ServerStatus>('connecting')
     const [tvs, setTVs] = useState<TVSummary[] | null>(null)
+    const [selectedId, setSelectedId] = useState<string | null>(() => localStorage.getItem(SELECTED_TV_KEY))
     const [state, setState] = useState<StateMessage | null>(null)
     const [error, setError] = useState<string | null>(null)
     const socketRef = useRef<TVSocket | null>(null)
@@ -50,14 +55,20 @@ export function useTVRemote(): TVRemote {
         return () => socket.close()
     }, [])
 
+    const refreshTVs = useCallback(async () => {
+        try {
+            setTVs(await listTVs())
+        } catch (err: unknown) {
+            setError(errorMessage(err))
+        }
+    }, [])
+
     useEffect(() => {
         if (server !== 'online') return
         let cancelled = false
         listTVs()
             .then((list) => {
-                if (cancelled) return
-                setTVs(list)
-                if (list.length > 0) socketRef.current?.selectTV(list[0].id)
+                if (!cancelled) setTVs(list)
             })
             .catch((err: unknown) => {
                 if (!cancelled) setError(errorMessage(err))
@@ -66,6 +77,20 @@ export function useTVRemote(): TVRemote {
             cancelled = true
         }
     }, [server])
+
+    // TV escolhida que sumiu da lista (removida) cai para a primeira cadastrada
+    const activeTVId = tvs?.some((tv) => tv.id === selectedId) ? selectedId : (tvs?.[0]?.id ?? null)
+
+    useEffect(() => {
+        if (activeTVId !== null) socketRef.current?.selectTV(activeTVId)
+    }, [activeTVId])
+
+    const selectTV = useCallback((tvId: string) => {
+        localStorage.setItem(SELECTED_TV_KEY, tvId)
+        setSelectedId(tvId)
+    }, [])
+
+    const activeState = state?.tv_id === activeTVId ? state : null
 
     useEffect(() => {
         if (error === null) return
@@ -90,10 +115,24 @@ export function useTVRemote(): TVRemote {
         run({ type: 'volume', action: 'down' })
     }, [run])
 
-    const toggleMute = useCallback(() => run({ type: 'mute', muted: !(state?.muted ?? false) }), [run, state?.muted])
+    const muted = activeState?.muted ?? false
+    const toggleMute = useCallback(() => run({ type: 'mute', muted: !muted }), [run, muted])
 
-    const isOn = state?.connection === 'connected' && state.power === 'on'
+    const isOn = activeState?.connection === 'connected' && activeState.power === 'on'
     const togglePower = useCallback(() => run({ type: 'power', action: isOn ? 'off' : 'on' }), [run, isOn])
 
-    return { server, tvs, state, error, nav, volumeUp, volumeDown, toggleMute, togglePower }
+    return {
+        server,
+        tvs,
+        activeTVId,
+        state: activeState,
+        error,
+        nav,
+        volumeUp,
+        volumeDown,
+        toggleMute,
+        togglePower,
+        selectTV,
+        refreshTVs,
+    }
 }

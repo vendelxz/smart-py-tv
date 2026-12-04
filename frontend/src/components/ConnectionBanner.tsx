@@ -15,11 +15,11 @@ export function statusMessage(
 ): string | null {
     if (server === 'connecting') return 'Conectando ao servidor...'
     if (server === 'offline') return 'Servidor fora do ar. Confira se o PC está ligado com o backend rodando.'
-    if (hasTVs === false) return 'Nenhuma TV cadastrada. Pareie pelo PC com scripts/validate_tv.py.'
+    if (hasTVs === false) return 'Nenhuma TV cadastrada.'
     if (connection === null) return 'Carregando a TV...'
     if (connection === 'connecting') return 'Conectando na TV... Depois de ligar, ela pode levar cerca de 1 minuto.'
     if (connection === 'offline') return 'TV desligada ou fora da rede. Ligue pelo botão da TV.'
-    if (connection === 'pairing_required') return 'A TV precisa ser pareada de novo.'
+    if (connection === 'pairing_required') return 'A TV precisa ser pareada de novo. Toque em TVs para parear.'
     return null
 }
 

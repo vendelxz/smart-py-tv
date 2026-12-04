@@ -7,8 +7,9 @@ from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from app.adapters.lg_webos import LGWebOSAdapter
+from app.adapters.ssdp import discover_tvs
 from app.api import tvs, ws
-from app.domain.controller import TVControllerInterface
+from app.domain.controller import Discoverer, TVControllerInterface
 from app.domain.errors import (
     TVAlreadyRegisteredError,
     TVCommandError,
@@ -39,7 +40,10 @@ async def handle_tv_error(request: Request, exc: Exception) -> JSONResponse:
 
 
 def create_app(
-    storage: ConfigStorage, controller_factory: ControllerFactory, static_dir: Path | None = None
+    storage: ConfigStorage,
+    controller_factory: ControllerFactory,
+    static_dir: Path | None = None,
+    discoverer: Discoverer = discover_tvs,
 ) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
@@ -52,6 +56,7 @@ def create_app(
             await manager.stop()
 
     app = FastAPI(title="smart-py-tv", lifespan=lifespan)
+    app.state.discoverer = discoverer
     app.include_router(tvs.router)
     app.include_router(ws.router)
     app.add_exception_handler(TVError, handle_tv_error)

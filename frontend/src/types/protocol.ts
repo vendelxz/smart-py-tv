@@ -79,6 +79,12 @@ export interface TVSummary {
     connection: ConnectionStatus
 }
 
+export interface DiscoveredTV {
+    host: string
+    name: string
+    model: string | null
+}
+
 export interface ApiError {
     code: string
     message: string

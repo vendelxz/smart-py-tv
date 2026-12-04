@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Response
 from pydantic import BaseModel, Field
 
-from app.api.deps import ManagerDep
+from app.api.deps import DiscovererDep, ManagerDep
 from app.domain.models import ConnectionStatus
 from app.services.storage import StoredTV
 from app.services.tv_manager import TVManager
@@ -12,6 +12,12 @@ router = APIRouter(prefix="/api")
 class TVCreate(BaseModel):
     name: str = Field(min_length=1)
     host: str = Field(min_length=1)
+
+
+class DiscoveredOut(BaseModel):
+    host: str
+    name: str
+    model: str | None
 
 
 class TVOut(BaseModel):
@@ -33,6 +39,11 @@ async def health() -> dict[str, str]:
 @router.get("/tvs")
 async def list_tvs(manager: ManagerDep) -> list[TVOut]:
     return [to_out(manager, tv) for tv in manager.list_tvs()]
+
+
+@router.get("/tvs/discover")
+async def discover_tvs(discoverer: DiscovererDep) -> list[DiscoveredOut]:
+    return [DiscoveredOut(host=tv.host, name=tv.name, model=tv.model) for tv in await discoverer()]
 
 
 @router.post("/tvs", status_code=201)
