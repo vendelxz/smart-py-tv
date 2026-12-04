@@ -23,17 +23,29 @@ export function statusMessage(
     return null
 }
 
+type BannerTone = 'info' | 'warning' | 'danger'
+
+function bannerTone(server: ServerStatus, connection: ConnectionStatus | null): BannerTone {
+    if (server === 'offline') return 'danger'
+    if (server === 'connecting' || connection === null || connection === 'connecting') return 'info'
+    return 'warning'
+}
+
 export function ConnectionBanner({ server, hasTVs, connection, error }: ConnectionBannerProps) {
     const status = statusMessage(server, hasTVs, connection)
+    const tone = bannerTone(server, connection)
     return (
         <>
             {status !== null && (
-                <p className="banner" role="status">
-                    {status}
+                <p className={`alert alert-${tone} d-flex align-items-center gap-2 mb-0 py-2 px-3`} role="status">
+                    {tone === 'info' && (
+                        <span className="spinner-border spinner-border-sm flex-shrink-0" aria-hidden="true" />
+                    )}
+                    <span>{status}</span>
                 </p>
             )}
             {error !== null && (
-                <p className="banner banner-error" role="alert">
+                <p className="alert alert-danger mb-0 py-2 px-3" role="alert">
                     {error}
                 </p>
             )}

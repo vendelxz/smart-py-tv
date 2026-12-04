@@ -14,17 +14,42 @@ export function MediaControls({ disabled, volume, muted, onVolumeUp, onVolumeDow
     const volumeUp = useHoldRepeat(onVolumeUp)
 
     return (
-        <div className="media">
-            <div className="row">
-                <button type="button" disabled={disabled} aria-label="Diminuir volume" {...volumeDown}>
-                    Vol -
+        <div className="d-flex flex-column gap-2 rounded-4 p-2 bg-body-tertiary">
+            <div className="d-flex align-items-center gap-2">
+                <button
+                    type="button"
+                    className="btn btn-tv btn-icon"
+                    disabled={disabled}
+                    aria-label="Diminuir volume"
+                    {...volumeDown}
+                >
+                    <svg className="icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M5 12h14" />
+                    </svg>
                 </button>
-                <span className="volume">{muted ? 'Mudo' : `Volume ${volume ?? '--'}`}</span>
-                <button type="button" disabled={disabled} aria-label="Aumentar volume" {...volumeUp}>
-                    Vol +
+                <div className="flex-grow-1 text-center lh-1">
+                    <div className="fs-2 fw-semibold tabular">{muted ? 'Mudo' : (volume ?? '--')}</div>
+                    <small className="text-body-secondary">Volume</small>
+                </div>
+                <button
+                    type="button"
+                    className="btn btn-tv btn-icon"
+                    disabled={disabled}
+                    aria-label="Aumentar volume"
+                    {...volumeUp}
+                >
+                    <svg className="icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M12 5v14M5 12h14" />
+                    </svg>
                 </button>
             </div>
-            <button type="button" disabled={disabled} aria-pressed={muted ?? false} onClick={onToggleMute}>
+            <button
+                type="button"
+                className={`btn btn-tv ${muted ? 'btn-tv-danger' : ''}`}
+                disabled={disabled}
+                aria-pressed={muted ?? false}
+                onClick={onToggleMute}
+            >
                 {muted ? 'Tirar do mudo' : 'Mudo'}
             </button>
         </div>

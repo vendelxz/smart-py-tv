@@ -15,8 +15,8 @@ export function RemotePage({ remote, onManage }: RemotePageProps) {
     const connected = remote.server === 'online' && state?.connection === 'connected'
 
     return (
-        <main className="remote">
-            <header className="header">
+        <main className="app-shell d-flex flex-column gap-4">
+            <header className="d-flex align-items-center gap-2">
                 {remote.tvs !== null && remote.tvs.length > 0 ? (
                     <TVPicker
                         tvs={remote.tvs}
@@ -25,7 +25,7 @@ export function RemotePage({ remote, onManage }: RemotePageProps) {
                         onManage={onManage}
                     />
                 ) : (
-                    <h1>Controle da TV</h1>
+                    <h1 className="h5 fw-semibold text-truncate mb-0 flex-grow-1">Controle da TV</h1>
                 )}
                 <PowerButton isOn={connected && state?.power === 'on'} onToggle={remote.togglePower} />
             </header>
