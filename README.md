@@ -67,6 +67,19 @@ Também dá para parear e testar pelo terminal:
 python scripts/validate_tv.py IP-DA-TV
 ```
 
+### Launcher para Windows
+
+Janela que inicia e para o servidor sem terminal, mostra o estado da TV e os logs. Dentro de `launcher/`:
+
+```
+python -m venv .venv
+.venv\Scripts\activate
+pip install -e ".[dev]"
+pyinstaller --noconfirm --onefile --windowed --name "Controle da TV" --collect-data customtkinter main.py
+```
+
+O executável sai em `launcher/dist/Controle da TV.exe` e pode ser copiado para a área de trabalho. Ele não é independente: usa o venv do backend (passo 1) e, se o build do front não existir, o Node. Na primeira vez, confira a pasta do backend na janela. Fechar a janela também para o servidor.
+
 ### Desenvolvimento do front
 
 ```
@@ -101,6 +114,13 @@ npm test
 npm run lint && npm run format:check
 ```
 
+Launcher, dentro de `launcher/`:
+
+```
+pytest
+ruff check . && ruff format --check . && mypy
+```
+
 ## Estrutura
 
 ```
@@ -122,6 +142,7 @@ frontend/
         components/  D-pad, volume, mudo, energia, escolha de TV e avisos
         pages/       RemotePage (controle) e SetupPage (cadastro de TVs)
     public/          manifest e ícones do PWA
+launcher/            janela para Windows (CustomTkinter) que inicia e para o servidor
 ```
 
 ### Stack
